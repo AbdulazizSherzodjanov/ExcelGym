@@ -7,3 +7,4 @@ __pycache__/
 *.py[cod]
 staticfiles/
 *.sqlite3-journal
+db.sqlite3
