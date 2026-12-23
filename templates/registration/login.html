@@ -1,0 +1,4 @@
+{% extends 'base.html' %}{% block title %}Log in — ExcelGym{% endblock %}{% block content %}
+<section class="auth-wrap"><div class="auth-card"><div class="eyebrow">WELCOME BACK</div><h1>Good to see you.</h1><p class="auth-sub">Pick up where your learning left off.</p>
+{% if form.errors %}<div class="form-alert">Those details didn’t match an account. Please try again.</div>{% endif %}
+<form method="post">{% csrf_token %}<label for="id_username">Username</label><input id="id_username" name="username" autocomplete="username" required autofocus><label for="id_password">Password</label><input id="id_password" type="password" name="password" autocomplete="current-password" required><button class="button auth-submit" type="submit">Log in <span>↗</span></button></form><p class="auth-switch">New to ExcelGym? <a href="{% url 'register' %}">Create an account</a></p></div></section>{% endblock %}

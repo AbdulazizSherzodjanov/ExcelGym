@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+{% block title %}{{ career_path.title }} — ExcelGym{% endblock %}
+{% block content %}
+<section class="wrap career-detail-page">
+  <a class="settings-back" href="{% url 'career_paths' %}">← All career paths</a>
+  <header class="career-detail-hero">
+    <div class="eyebrow">CAREER PATH · {{ career_path.get_difficulty_display|upper }}</div>
+    <h1>{{ career_path.title }}</h1>
+    <p>{{ career_path.description }}</p>
+    <div class="career-meta"><span>◷ {{ career_path.estimated_minutes }} min estimated</span><span>{{ simulation_count }} simulations</span></div>
+  </header>
+  {% if career_lesson_rows %}
+  <section class="career-learning-section" aria-labelledby="career-lessons-title">
+    <div class="career-section-heading"><div><div class="eyebrow">CAREER LEARNING CURRICULUM</div><h2 id="career-lessons-title">Build the skills for this role</h2></div><span>{{ career_lesson_rows|length }} lessons</span></div>
+    <div class="career-lesson-list">
+      {% for item in career_lesson_rows %}
+      <a class="career-lesson-row{% if item.is_completed %} is-complete{% endif %}" href="{% url 'lesson_detail' item.lesson.course.slug item.lesson.slug %}">
+        <span class="career-lesson-number">{% if item.is_completed %}✓{% else %}{{ forloop.counter|stringformat:'02d' }}{% endif %}</span>
+        <span class="career-lesson-copy"><small>{{ item.lesson.course.get_difficulty_display }} · {{ item.lesson.estimated_minutes }} min</small><b>{{ item.lesson.title }}</b><span>{{ item.lesson.introduction }}</span></span>
+        {% if item.is_completed %}<span class="career-lesson-access complete">Completed</span>{% else %}<span class="career-lesson-access">Open lesson ↗</span>{% endif %}
+      </a>
+      {% endfor %}
+    </div>
+  </section>
+  {% endif %}
+  <div class="career-detail-grid"><div>
+    <div class="career-section-heading"><div><div class="eyebrow">WORKPLACE SIMULATIONS</div><h2>Your assignments</h2></div><span>{{ completed_count }} of {{ simulation_count }} complete</span></div>
+    <div class="simulation-list">
+      {% for item in simulation_cards %}
+      <article class="simulation-list-card"><div class="simulation-list-number">{% if item.completion %}✓{% else %}{{ forloop.counter|stringformat:'02d' }}{% endif %}</div><div class="simulation-list-copy"><small>{{ item.simulation.company_name }} · {{ item.simulation.get_difficulty_display }}</small><h3>{{ item.simulation.title }}</h3><p>{{ item.simulation.description }}</p><span>{{ item.task_count }} tasks · {{ item.simulation.estimated_minutes }} min</span></div>{% if item.completion %}<a class="simulation-action complete" href="{% url 'simulation_results' item.simulation.slug %}">View results ↗</a>{% else %}<a class="simulation-action" href="{% url 'simulation_workspace' item.simulation.slug %}">Start assignment ↗</a>{% endif %}</article>
+      {% empty %}<p class="career-empty">No simulations are published in this path yet.</p>{% endfor %}
+    </div>
+  </div><aside class="career-skills-card"><div class="eyebrow">SKILLS YOU’LL BUILD</div><h2>Your skill progress</h2>{% for item in skill_levels %}<div class="skill-progress-row"><span>{{ item.name }}</span><b>{{ item.level }}</b><small>{{ item.tasks_completed }} task{% if item.tasks_completed != 1 %}s{% endif %} practiced</small></div>{% empty %}<p>Skills will be added soon.</p>{% endfor %}<div class="career-total-progress"><span>Path progress</span><b>{{ progress_percent }}%</b><span class="career-progress-track"><i style="width:{{ progress_percent }}%"></i></span></div></aside></div>
+</section>
+{% endblock %}

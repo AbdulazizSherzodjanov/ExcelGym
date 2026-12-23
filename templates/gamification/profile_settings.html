@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+{% block title %}Account settings — ExcelGym{% endblock %}
+{% block content %}
+<section class="wrap settings-page">
+  <div class="settings-back"><a href="{% url 'profile' %}">← Back to profile</a></div>
+  <div class="settings-heading"><div class="eyebrow">YOUR ACCOUNT</div><h1>Account settings</h1><p>Keep your profile details and privacy preferences up to date.</p></div>
+  <div class="settings-layout">
+    <form class="account-form" method="post"><div class="settings-form-section">{% csrf_token %}<h2>Profile details</h2><p>Your public display name is shown only when your profile is public.</p><div class="settings-fields">{% for field in form %}<div class="settings-field{% if field.field.widget.input_type == 'checkbox' %} checkbox-field{% endif %}">{% if field.field.widget.input_type == 'checkbox' %}<label>{{ field }}<span>{{ field.label }}</span></label>{% else %}<label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{% endif %}{% for error in field.errors %}<small class="field-error">{{ error }}</small>{% endfor %}</div>{% endfor %}</div>{% if form.non_field_errors %}<div class="field-error">{{ form.non_field_errors }}</div>{% endif %}<button class="button" type="submit">Save changes <span>↗</span></button></div></form>
+    <aside class="settings-aside">
+      <section class="settings-card"><div class="eyebrow">SECURITY</div><h2>Password</h2><p>Choose a new password for your ExcelGym account.</p><a href="{% url 'password_change' %}">Change password ↗</a></section>
+      <section class="settings-card"><div class="eyebrow">EXCELGYM</div><h2>Completely free</h2><p>Your full learning platform is available without a subscription.</p></section>
+      <section class="settings-card"><div class="eyebrow">PUBLIC PROFILE</div><h2>Visibility preview</h2><p>{% if profile.is_public %}Your learner profile is public.{% else %}Your learner profile is private.{% endif %}</p>{% if profile.is_public %}<a href="{% url 'public_profile' user.username %}">View public profile ↗</a>{% endif %}</section>
+    </aside>
+  </div>
+</section>
+{% endblock %}

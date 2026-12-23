@@ -1,0 +1,13 @@
+{% extends 'base.html' %}
+{% block title %}ExcelGym is free — ExcelGym{% endblock %}
+{% block content %}
+<section class="wrap pricing-page">
+  <div class="eyebrow">LEARN WITHOUT LIMITS</div>
+  <h1>ExcelGym is completely free.</h1>
+  <p class="pricing-intro">Every lesson, exercise, career path, simulation, challenge, and progress feature is available to everyone.</p>
+  <div class="plan-actions">
+    <a class="button" href="{% url 'course_catalogue' %}">Explore lessons <span>↗</span></a>
+    <a class="button button-outline" href="{% url 'exercise_catalogue' %}">Practice Excel <span>↗</span></a>
+  </div>
+</section>
+{% endblock %}

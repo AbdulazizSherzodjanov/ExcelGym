@@ -1,0 +1,67 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Build real Excel skills through hands-on practice with ExcelGym.">
+  <title>{% block title %}ExcelGym — Excel skills, built by doing{% endblock %}</title>
+  <script>
+    (() => {
+      const media = window.matchMedia('(prefers-color-scheme: dark)');
+      let preference = 'system';
+      try {
+        const saved = localStorage.getItem('excelgym-theme');
+        if (saved === 'light' || saved === 'dark' || saved === 'system') preference = saved;
+      } catch (_) {}
+      const updateChoiceIndicators = () => {
+        document.querySelectorAll('[data-theme-choice]').forEach(button => {
+          const active = button.dataset.themeChoice === preference;
+          button.setAttribute('aria-pressed', String(active));
+          button.classList.toggle('is-selected', active);
+          const marker = button.querySelector('b');
+          if (marker) marker.textContent = active ? '✓' : '';
+        });
+      };
+      const apply = () => {
+        const effective = preference === 'system' ? (media.matches ? 'dark' : 'light') : preference;
+        document.documentElement.setAttribute('data-theme', effective);
+        document.documentElement.setAttribute('data-theme-mode', preference);
+        document.documentElement.style.colorScheme = effective;
+      };
+      window.ExcelGymTheme = {
+        get preference() { return preference; },
+        set(value) {
+          if (!['light', 'dark', 'system'].includes(value)) return;
+          preference = value;
+          try { localStorage.setItem('excelgym-theme', value); } catch (_) {}
+          apply();
+          updateChoiceIndicators();
+        },
+      };
+      // Delegate from the document so the selector works independently of the
+      // deferred navigation script and remains reliable if its markup changes.
+      document.addEventListener('click', event => {
+        const button = event.target?.closest?.('[data-theme-choice]');
+        if (!button) return;
+        window.ExcelGymTheme.set(button.dataset.themeChoice);
+        const guestMenu = button.closest('.theme-menu');
+        if (guestMenu) guestMenu.open = false;
+      });
+      document.addEventListener('DOMContentLoaded', updateChoiceIndicators, {once: true});
+      if (media.addEventListener) media.addEventListener('change', () => { if (preference === 'system') apply(); });
+      else if (media.addListener) media.addListener(() => { if (preference === 'system') apply(); });
+      apply();
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'css/site.css' %}">
+</head>
+<body>
+<header class="topbar"><a class="brand" href="{% url 'home' %}"><span class="brand-mark">eg</span><span>excel<span class="brand-light">gym</span></span></a>
+  <nav class="nav-links" aria-label="Main navigation"><a href="{% url 'course_catalogue' %}">Learn</a><a href="{% url 'exercise_catalogue' %}">Practice</a><a href="{% url 'career_paths' %}">Career Paths</a><a href="{% url 'simulation_catalogue' %}">Simulations</a><a href="{% url 'daily_challenge' %}">Challenges</a><a href="{% url 'leaderboard' %}">Leaderboard</a></nav>
+  <div class="nav-actions">{% if user.is_authenticated %}<details class="profile-menu"><summary aria-label="Open profile menu"><span class="avatar nav-avatar">{{ user.username|slice:':2'|upper }}</span><span class="profile-menu-caret">⌄</span></summary><div class="profile-menu-popover"><div class="menu-identity"><b>{{ user.first_name|default:user.username }}</b><small>@{{ user.username }}</small></div><a href="{% url 'profile' %}">Profile</a><a href="{% url 'profile_settings' %}">Account settings</a><div class="theme-picker" role="group" aria-label="Theme"><span>Theme</span><div><button type="button" data-theme-choice="light" aria-pressed="false">☀ Light<b></b></button><button type="button" data-theme-choice="dark" aria-pressed="false">🌙 Dark<b></b></button><button type="button" data-theme-choice="system" aria-pressed="false">🖥 System<b></b></button></div></div><form method="post" action="{% url 'logout' %}">{% csrf_token %}<button type="submit">Log out</button></form></div></details>{% else %}<a href="{% url 'profile' %}">Profile</a><details class="theme-menu"><summary aria-label="Choose appearance">◐</summary><div class="theme-menu-popover"><div class="theme-picker" role="group" aria-label="Theme"><span>Theme</span><div><button type="button" data-theme-choice="light" aria-pressed="false">☀ Light<b></b></button><button type="button" data-theme-choice="dark" aria-pressed="false">🌙 Dark<b></b></button><button type="button" data-theme-choice="system" aria-pressed="false">🖥 System<b></b></button></div></div></div></details><a class="nav-login" href="{% url 'login' %}">Log in</a><a class="button button-small" href="{% url 'register' %}">Start learning <span>↗</span></a>{% endif %}</div>
+</header>
+<main>{% if messages %}<div class="site-messages wrap">{% for message in messages %}<p>{{ message }}</p>{% endfor %}</div>{% endif %}{% block content %}{% endblock %}</main>
+<footer class="footer"><a class="brand" href="{% url 'home' %}"><span class="brand-mark">eg</span><span>excel<span class="brand-light">gym</span></span></a><span>Learn by doing. Grow with confidence.</span><span>© 2026 ExcelGym</span></footer>
+<script src="{% static 'js/site.js' %}?v=theme-switch-2" defer></script></body></html>

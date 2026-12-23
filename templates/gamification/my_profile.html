@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+{% block title %}My profile — ExcelGym{% endblock %}
+{% block content %}
+<section class="wrap profile-page">
+  <header class="profile-header-card">
+    <span class="avatar profile-avatar">{{ profile_user.username|slice:':2'|upper }}</span>
+    <div class="profile-heading">
+      <div class="eyebrow">LEARNER PROFILE</div>
+      <h1>{{ profile_user.first_name|default:profile_user.username }}</h1>
+      <p>@{{ profile_user.username }} <span>·</span> Joined {{ profile_user.date_joined|date:'M Y' }}</p>
+      <div class="profile-level"><span class="level-pill">{{ level.name }}</span><b>{{ xp }} XP</b><span class="profile-level-track"><i style="width:{{ level.progress_percent }}%"></i></span>{% if level.next_level_xp %}<small>{{ level.xp_to_next }} XP to next level</small>{% else %}<small>Top level reached</small>{% endif %}</div>
+    </div>
+    <a class="button button-small profile-edit-button" href="{% url 'profile_settings' %}">Edit profile <span>↗</span></a>
+  </header>
+  <div class="profile-stat-grid">
+    <article><small>TOTAL XP</small><b>{{ xp }}</b></article><article><small>EXERCISES</small><b>{{ exercises }}</b></article><article><small>LESSONS</small><b>{{ lessons }}</b></article><article><small>ACCURACY</small><b>{{ accuracy }}%</b></article><article><small>CURRENT STREAK</small><b>{{ current_streak }} <i>days</i></b></article><article><small>LONGEST STREAK</small><b>{{ longest_streak }} <i>days</i></b></article>
+  </div>
+  <div class="profile-body-grid">
+    <div class="profile-main-column">
+      <section class="profile-section"><div class="profile-section-heading"><div><div class="eyebrow">MILESTONES</div><h2>Achievements</h2></div><span>{{ achievements|length }} badges</span></div><div class="profile-achievement-grid">{% for item in achievements %}<article class="profile-achievement {% if not item.unlocked %}is-locked{% endif %}"><span class="achievement-icon">{{ item.achievement.badge }}</span><div><b>{{ item.achievement.name }}</b><small>{{ item.achievement.description }}</small></div><span class="achievement-state">{% if item.unlocked %}Earned{% else %}Locked{% endif %}</span></article>{% empty %}<p class="profile-empty">Achievements will appear here as you complete lessons and exercises.</p>{% endfor %}</div></section>
+      <section class="profile-section"><div class="profile-section-heading"><div><div class="eyebrow">YOUR XP LEDGER</div><h2>Recent rewards</h2></div></div>{% if xp_history %}<div class="xp-history">{% for item in xp_history %}<article><span class="xp-history-icon">+</span><span><b>{{ item.description }}</b><small>{{ item.created_at|date:'M j, Y · g:i a' }}</small></span><strong>+{{ item.amount }} XP</strong></article>{% endfor %}</div>{% else %}<p class="profile-empty">Your completed lessons and exercises will show up here.</p>{% endif %}</section>
+    </div>
+    <aside class="profile-aside">
+      <section class="settings-card"><div class="eyebrow">ACCOUNT</div><h2>Account settings</h2><p>Update your name, username, timezone, and visibility preferences.</p><a href="{% url 'profile_settings' %}">Edit account settings ↗</a><a href="{% url 'password_change' %}">Change password ↗</a></section>
+      <section class="settings-card"><div class="eyebrow">EXCELGYM</div><h2>Completely free</h2><p>Your full learning platform is available without a subscription.</p></section>
+      <section class="settings-card"><div class="eyebrow">PRIVACY</div><h2>Public profile</h2><p>{% if user_profile.is_public %}Your profile is visible to other learners.{% else %}Your profile is private.{% endif %}</p><a href="{% url 'profile_settings' %}">Manage visibility ↗</a></section>
+    </aside>
+  </div>
+</section>
+{% endblock %}
