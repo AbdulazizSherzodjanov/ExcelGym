@@ -3,3 +3,4 @@ dj-database-url>=2.2,<3.0
 psycopg[binary]>=3.2,<4.0
 gunicorn>=22,<24
 python-dotenv>=1,<2
+whitenoise
