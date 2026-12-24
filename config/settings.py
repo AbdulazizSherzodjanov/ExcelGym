@@ -30,10 +30,7 @@ SECRET_KEY = os.environ.get('DJANGO_SECRET_KEY', 'excelgym-local-development-key
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = os.environ.get('DJANGO_DEBUG', 'True').lower() in {'1', 'true', 'yes'}
 
-ALLOWED_HOSTS = os.environ.get(
-    'DJANGO_ALLOWED_HOSTS',
-    'localhost,127.0.0.1,excelgym-hddzgwgffg0aeh8.spaincentral-01.azurewebsites.net'
-).split(',')
+ALLOWED_HOSTS = os.environ.get("*")
 
 if os.environ.get('RENDER_EXTERNAL_HOSTNAME'):
     ALLOWED_HOSTS.append(os.environ['RENDER_EXTERNAL_HOSTNAME'])
@@ -81,7 +78,9 @@ TEMPLATES = [
 WSGI_APPLICATION = 'config.wsgi.application'
 LOGIN_REDIRECT_URL = 'dashboard'
 LOGOUT_REDIRECT_URL = 'home'
-CSRF_TRUSTED_ORIGINS = [origin for origin in os.environ.get('CSRF_TRUSTED_ORIGINS', '').split(',') if origin]
+CSRF_TRUSTED_ORIGINS = [
+    "https://*.azurewebsites.net",
+]
 SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
 if not DEBUG:
     SECURE_SSL_REDIRECT = True
